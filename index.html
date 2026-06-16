@@ -128,7 +128,7 @@ body{font-family:-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:
 <body>
 <div class="hdr">
   <div class="hdr-l"><div class="hdot"></div>Speaking Gym <span style="opacity:.45;font-weight:400;font-size:12px">with Noah</span></div>
-  <div class="hdr-r">ㅇ · ㄴ</div>
+  <div class="hdr-r">ㅇ · ㅇ</div>
 </div>
 <div id="vert">
   <div class="vert-top">
@@ -175,7 +175,7 @@ body{font-family:-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:
     <div class="h-title">
       <div class="h-eye">Speaking Gym with Noah</div>
       <div class="h-main">ㅇ</div>
-      <div class="h-sub">ㄴ</div>
+      <div class="h-sub">ㅇ</div>
     </div>
     <div class="h-vid">
       <iframe id="ph" src="https://www.youtube.com/embed/-jpCbhzq7sE?enablejsapi=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>
@@ -529,7 +529,18 @@ window.onYouTubeIframeAPIReady=function(){pv=new YT.Player('pv');ph=new YT.Playe
 window.onload=function(){
   function setSubPadding(){const h=document.querySelector('.vert-top')?.offsetHeight||0;const sv=document.getElementById('sv');if(sv)sv.style.paddingTop=(h+8)+'px';}
   setSubPadding();window.addEventListener('resize',setSubPadding);
-  load();applyFs(fs);applyHfs(hfs);document.getElementById('v-all').onclick=function(){this.classList.add('on');document.getElementById('v-done').classList.remove('on');renderV('all');};document.getElementById('v-done').onclick=function(){this.classList.add('on');document.getElementById('v-all').classList.remove('on');renderV('done');};document.getElementById('v-mode').onclick=()=>{playMode=playMode==='single'?'next':'single';syncMode();};document.getElementById('v-tr').onclick=()=>toggleTr('v');document.getElementById('v-lay').onclick=()=>setLayout('horiz');document.getElementById('v-fnt').onclick=e=>{e.stopPropagation();document.getElementById('fpop').classList.toggle('open');};document.querySelectorAll('.fpo').forEach(b=>b.onclick=e=>{e.stopPropagation();applyFs(+b.dataset.s);renderV();document.getElementById('fpop').classList.remove('open');});document.addEventListener('click',()=>{document.getElementById('fpop').classList.remove('open');document.getElementById('h-fpop')?.classList.remove('open');});document.getElementById('h-mode').onclick=()=>{playMode=playMode==='single'?'next':'single';syncMode();};document.getElementById('h-tr').onclick=()=>toggleTr('h');document.getElementById('h-lay').onclick=()=>setLayout('vert');
+  load();applyFs(fs);applyHfs(hfs);
+  // 세로모드 버튼
+  document.getElementById('v-mode').onclick=()=>{playMode=playMode==='single'?'next':'single';syncMode();};
+  document.getElementById('v-tr').onclick=()=>toggleTr('v');
+  document.getElementById('v-lay').onclick=()=>setLayout('horiz');
+  document.getElementById('v-fnt').onclick=e=>{e.stopPropagation();document.getElementById('fpop').classList.toggle('open');};
+  document.querySelectorAll('.fpo').forEach(b=>b.onclick=e=>{e.stopPropagation();applyFs(+b.dataset.s);renderV();document.getElementById('fpop').classList.remove('open');});
+  // 가로모드 버튼
+  document.getElementById('h-mode').onclick=()=>{playMode=playMode==='single'?'next':'single';syncMode();};
+  document.getElementById('h-tr').onclick=()=>toggleTr('h');
+  document.getElementById('h-lay').onclick=()=>setLayout('vert');
+  document.addEventListener('click',()=>{document.getElementById('fpop').classList.remove('open');document.getElementById('h-fpop')?.classList.remove('open');});
   document.getElementById('h-fnt').onclick=e=>{e.stopPropagation();document.getElementById('h-fpop').classList.toggle('open');};
   document.querySelectorAll('.h-fpo').forEach(b=>b.onclick=e=>{e.stopPropagation();applyHfs(+b.dataset.s);renderH();document.getElementById('h-fpop').classList.remove('open');});renderV();const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.body.appendChild(tag);};
 </script>
