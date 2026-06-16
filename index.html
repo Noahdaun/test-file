@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaking Gym – ㅇ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --navy:#1e2d4a;--blue:#3b82f6;--blue-light:#dbeafe;--blue-soft:#eff6ff;
+  --beige:#f5f0ea;--beige-mid:#e8e0d4;
+  --green:#10b981;--green-light:#d1fae5;--green-dark:#065f46;
+  --orange:#f97316;--orange-light:#ffedd5;
+  --g100:#f1f5f9;--g200:#e2e8f0;--g400:#94a3b8;--g600:#475569;
+  --card:#fff;--bg:#f7f8fa;--fs:15px;--hfs:19px;
+}
+body{font-family:-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--navy);}
+.hdr{background:var(--navy);color:#fff;padding:9px 16px;display:flex;align-items:center;justify-content:space-between;}
+.hdr-l{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;}
+.hdot{width:7px;height:7px;border-radius:50%;background:var(--blue);}
+.hdr-r{font-size:11px;opacity:.4;}
+.tabs{display:flex;background:var(--g100);border-radius:9px;padding:3px;gap:3px;width:100%;}
+.tab{flex:1;padding:6px 0;border:none;background:transparent;border-radius:7px;font-size:13px;font-weight:500;color:var(--g600);cursor:pointer;transition:.13s;}
+.tab.on{background:var(--card);color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.1);}
+.btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;width:100%;}
+.btn{display:flex;align-items:center;gap:4px;padding:6px 12px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;transition:.13s;white-space:nowrap;}
+.btn.mode{background:var(--orange-light);color:var(--orange);}
+.btn.mode.on{background:var(--orange);color:#fff;}
+.btn.tr{background:var(--green-light);color:var(--green-dark);}
+.btn.tr.on{background:var(--green-dark);color:#fff;}
+.btn.lay{background:var(--navy);color:#fff;margin-left:auto;}
+.btn.view{background:var(--g100);color:var(--g600);border:1px solid var(--g200);}
+.btn.view.on{background:var(--blue);color:#fff;border-color:var(--blue);}
+.btn.fnt{background:var(--blue-light);color:var(--blue);}
+.fpwrap{position:relative;}
+.fpop{display:none;position:absolute;bottom:calc(100% + 8px);left:0;background:var(--card);border:1px solid var(--g200);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:10px;gap:7px;z-index:500;white-space:nowrap;flex-direction:column;}
+.fpop.open{display:flex;}
+.fplbl{font-size:11px;color:var(--g400);font-weight:600;letter-spacing:.05em;}
+.fprow{display:flex;gap:6px;}
+.fpo{padding:6px 12px;border-radius:7px;border:1.5px solid var(--g200);background:var(--g100);font-weight:600;cursor:pointer;transition:.12s;color:var(--navy);font-size:13px;}
+.fpo:hover{border-color:var(--blue);color:var(--blue);}
+.fpo.on{background:var(--blue);color:#fff;border-color:var(--blue);}
+.prog-wrap{display:flex;align-items:center;gap:10px;width:100%;}
+.prog-circle{position:relative;width:46px;height:46px;flex-shrink:0;}
+.prog-circle svg{transform:rotate(-90deg);}
+.pbg{fill:none;stroke:var(--g200);stroke-width:4;}
+.pfg{fill:none;stroke:var(--blue);stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset .5s;}
+.pnum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--blue);}
+.prog-info{flex:1;}
+.prog-lbl{font-size:11px;color:var(--g400);}
+.prog-cnt{font-size:12px;font-weight:600;color:var(--navy);margin-top:1px;}
+.prog-bar{height:4px;background:var(--g200);border-radius:99px;overflow:hidden;margin-top:4px;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--blue),#818cf8);border-radius:99px;transition:width .5s;}
+#vert{display:block;}
+#vert.off{display:none;}
+.vert-top{position:fixed;top:0;left:0;right:0;z-index:100;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.08);border-radius:0 0 18px 18px;}
+.vert-top iframe{width:100%;height:200px;border:none;display:block;}
+.vert-ctrl{padding:10px 12px 14px;display:flex;flex-direction:column;gap:8px;}
+.sub-list{padding:8px 10px 30px;display:flex;flex-direction:column;gap:7px;}
+.sc{background:var(--card);border-radius:13px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:hidden;}
+.sc.playing{animation:cpulse 1.4s ease-in-out infinite;}
+@keyframes cpulse{0%,100%{box-shadow:0 0 0 2.5px var(--blue),0 4px 14px rgba(59,130,246,.15);}50%{box-shadow:0 0 0 4px var(--blue),0 6px 18px rgba(59,130,246,.3);}}
+.sc.sel .spa{outline:2px solid var(--blue);outline-offset:1px;}
+.sc.done{background:#f0fdf4;}
+.sc-in{display:flex;align-items:stretch;}
+.spa{flex:1;padding:11px 13px;cursor:pointer;text-align:left;background:transparent;border:none;line-height:1.45;word-break:break-word;}
+.eng{display:block;font-size:var(--fs);font-weight:500;color:var(--navy);}
+.sc.done .eng{color:var(--green-dark);text-decoration:line-through;}
+.kwrap{overflow:hidden;max-height:0;transition:max-height .25s,margin-top .2s;}
+.kwrap.open{max-height:60px;margin-top:5px;}
+.kt{font-size:calc(var(--fs) - 3px);color:var(--g600);font-style:italic;display:block;padding-top:5px;border-top:1px solid var(--blue-light);}
+.sc.done .kt{color:var(--green);border-top-color:#bbf7d0;}
+.sacts{display:flex;flex-direction:column;border-left:1px solid var(--g100);flex-shrink:0;}
+.sa{flex:1;width:42px;border:none;background:transparent;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:background .12s;}
+.sa:hover{background:var(--g100);}
+.sa.chk{color:var(--green);}
+.sa.hid{background:var(--g100);}
+.sa:first-child{border-bottom:1px solid var(--g100);}
+#horiz{display:none;}
+#horiz.on{display:flex;flex-direction:row;height:calc(100vh - 38px);}
+.h-left{width:40%;min-width:300px;max-width:480px;flex-shrink:0;background:var(--beige);border-right:1px solid var(--beige-mid);display:flex;flex-direction:column;overflow:hidden;}
+.h-title{padding:14px 18px 12px;background:var(--card);border-bottom:1px solid var(--beige-mid);flex-shrink:0;}
+.h-eye{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);margin-bottom:4px;}
+.h-main{font-size:19px;font-weight:800;color:var(--navy);line-height:1.2;}
+.h-sub{font-size:12px;color:var(--g400);margin-top:3px;}
+.h-vid{flex:1;min-height:0;display:flex;align-items:center;padding:14px 16px;}
+.h-vid iframe{width:100%;aspect-ratio:16/9;border:none;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.12);}
+.h-now{margin:0 16px;background:var(--card);border:1.5px solid var(--blue-light);border-radius:12px;padding:12px 14px;flex-shrink:0;}
+.h-now-lbl{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);}
+.h-now-txt{font-size:17px;font-weight:700;color:var(--navy);line-height:1.3;margin-top:4px;}
+.h-now-txt.idle{color:var(--g400);font-size:13px;font-style:italic;font-weight:400;}
+.h-now-kor{font-size:13px;color:var(--g400);font-style:italic;margin-top:3px;}
+.h-ctrl{flex-shrink:0;padding:12px 16px 14px;background:var(--card);border-top:1px solid var(--beige-mid);display:flex;flex-direction:column;gap:8px;}
+.h-prog{display:flex;align-items:center;gap:10px;}
+.h-prog-bg{flex:1;height:5px;background:var(--g200);border-radius:99px;overflow:hidden;}
+.h-prog-fill{height:100%;background:linear-gradient(90deg,var(--blue),#818cf8);border-radius:99px;transition:width .5s;}
+.h-prog-txt{font-size:12px;color:var(--g400);white-space:nowrap;}
+.h-btns{display:flex;gap:7px;flex-wrap:wrap;align-items:center;}
+.hb{display:flex;align-items:center;gap:5px;padding:8px 14px;border-radius:9px;border:none;font-size:12px;font-weight:600;cursor:pointer;transition:.13s;white-space:nowrap;}
+.hb.mode{background:var(--orange-light);color:var(--orange);}
+.hb.mode.on{background:var(--orange);color:#fff;}
+.hb.tr{background:var(--green-light);color:var(--green-dark);}
+.hb.tr.on{background:var(--green-dark);color:#fff;}
+.hb.view{background:var(--g100);color:var(--g600);border:1px solid var(--g200);}
+.hb.view.on{background:var(--blue);color:#fff;border-color:var(--blue);}
+.hb.lay{background:var(--navy);color:#fff;margin-left:auto;}
+.hb.fnt{background:var(--blue-light);color:var(--blue);}
+.h-right{flex:1;min-width:0;padding:10px 12px 24px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;}
+.hrow{display:flex;align-items:center;gap:7px;border-radius:13px;}
+.hrow.playing{animation:cpulse 1.4s ease-in-out infinite;}
+.hrow.sel .hsb{outline:2.5px solid var(--blue);outline-offset:1px;}
+.hsb{flex:1;min-width:0;padding:12px 15px;border-radius:13px;border:none;background:var(--card);text-align:left;cursor:pointer;transition:background .13s;line-height:1.45;word-break:break-word;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.hsb:hover{background:var(--blue-soft);}
+.hsb.done{background:#f0fdf4;}
+.h-eng{display:block;font-size:var(--hfs);font-weight:600;color:var(--navy);}
+.hsb.done .h-eng{color:var(--green-dark);text-decoration:line-through;}
+.hkwrap{overflow:hidden;max-height:0;transition:max-height .25s,margin-top .2s;}
+.hkwrap.open{max-height:60px;margin-top:5px;}
+.hkt{font-size:calc(var(--hfs) - 5px);color:var(--g400);font-style:italic;display:block;padding-top:5px;border-top:1px solid var(--blue-light);}
+.hsb.done .hkt{color:var(--green);border-top-color:#bbf7d0;}
+.hacts{display:flex;flex-direction:column;gap:5px;flex-shrink:0;}
+.ha{width:42px;height:42px;border:1px solid var(--g200);background:var(--card);border-radius:9px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:.12s;}
+.ha:hover{background:var(--blue-soft);}
+.ha.chk{color:var(--green);}
+.ha.hid{background:var(--g100);}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="hdr-l"><div class="hdot"></div>Speaking Gym <span style="opacity:.45;font-weight:400;font-size:12px">with Noah</span></div>
+  <div class="hdr-r">ㅇ · ㄴ</div>
+</div>
+<div id="vert">
+  <div class="vert-top">
+    <iframe id="pv" src="https://www.youtube.com/embed/-jpCbhzq7sE?enablejsapi=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    <div class="vert-ctrl">
+      <div class="prog-wrap">
+        <div class="prog-circle">
+          <svg width="46" height="46" viewBox="0 0 46 46">
+            <circle class="pbg" cx="23" cy="23" r="19"/>
+            <circle class="pfg" id="pfg" cx="23" cy="23" r="19" stroke-dasharray="119.38" stroke-dashoffset="119.38"/>
+          </svg>
+          <div class="pnum" id="ppct">0%</div>
+        </div>
+        <div class="prog-info">
+          <div class="prog-lbl">학습 진행률</div>
+          <div class="prog-cnt" id="pcnt">0 / 45 문장</div>
+          <div class="prog-bar"><div class="prog-fill" id="pbar" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div class="btns">
+        <button class="btn mode" id="v-mode">▶ 한줄</button>
+        <button class="btn tr" id="v-tr">번역</button>
+        <div class="fpwrap">
+          <button class="btn fnt" id="v-fnt">가 글자</button>
+          <div class="fpop" id="fpop">
+            <div class="fplbl">글자 크기</div>
+            <div class="fprow">
+              <button class="fpo" data-s="13">작게</button>
+              <button class="fpo on" data-s="15">보통</button>
+              <button class="fpo" data-s="18">크게</button>
+              <button class="fpo" data-s="21">아주 크게</button>
+            </div>
+          </div>
+        </div>
+        <button class="btn" id="v-hide" onclick="toggleHideAll()">🙈 자막가리기</button>
+        <button class="btn lay" id="v-lay">가로</button>
+      </div>
+    </div>
+  </div>
+  <div class="sub-list" id="sv"></div>
+</div>
+<div id="horiz">
+  <div class="h-left">
+    <div class="h-title">
+      <div class="h-eye">Speaking Gym with Noah</div>
+      <div class="h-main">ㅇ</div>
+      <div class="h-sub">ㄴ</div>
+    </div>
+    <div class="h-vid">
+      <iframe id="ph" src="https://www.youtube.com/embed/-jpCbhzq7sE?enablejsapi=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    </div>
+
+    <div class="h-ctrl">
+      <div class="h-prog">
+        <div class="h-prog-bg"><div class="h-prog-fill" id="hpbar" style="width:0%"></div></div>
+        <div class="h-prog-txt" id="hptxt">0%</div>
+      </div>
+      <div class="h-btns">
+        <button class="hb mode" id="h-mode">▶ 한줄</button>
+        <button class="hb tr" id="h-tr">번역</button>
+        <div class="fpwrap">
+          <button class="hb fnt" id="h-fnt">가 글자</button>
+          <div class="fpop" id="h-fpop">
+            <div class="fplbl">글자 크기</div>
+            <div class="fprow">
+              <button class="h-fpo fpo" data-s="15">작게</button>
+              <button class="h-fpo fpo on" data-s="19">보통</button>
+              <button class="h-fpo fpo" data-s="23">크게</button>
+              <button class="h-fpo fpo" data-s="27">아주 크게</button>
+            </div>
+          </div>
+        </div>
+        <button class="hb" id="h-hide" onclick="toggleHideAll()">🙈 자막가리기</button>
+        <button class="hb lay" id="h-lay">세로</button>
+      </div>
+    </div>
+  </div>
+  <div class="h-right" id="sh"></div>
+</div>
+<script>
+const SUBS=[
+  {
+    "start": 52.781,
+    "end": 53.614,
+    "text": "Damn!",
+    "kor": "와!"
+  },
+  {
+    "start": 53.722,
+    "end": 54.555,
+    "text": "Alright.",
+    "kor": "좋아."
+  },
+  {
+    "start": 54.555,
+    "end": 55.086,
+    "text": "Okay.",
+    "kor": "오케이."
+  },
+  {
+    "start": 55.087,
+    "end": 55.475,
+    "text": "Alright.",
+    "kor": "알겠어."
+  },
+  {
+    "start": 55.476,
+    "end": 57.054,
+    "text": "Dude, this place is legit.",
+    "kor": "야, 이 집 진짜 괜찮다."
+  },
+  {
+    "start": 57.054,
+    "end": 58.332,
+    "text": "Fully furnished?",
+    "kor": "가구 다 있어?"
+  },
+  {
+    "start": 58.333,
+    "end": 59.372,
+    "text": "Yes!",
+    "kor": "응!"
+  },
+  {
+    "start": 59.422,
+    "end": 60.589,
+    "text": "Woahhh, bro.",
+    "kor": "와, 야."
+  },
+  {
+    "start": 60.719,
+    "end": 61.34,
+    "text": "What?",
+    "kor": "왜?"
+  },
+  {
+    "start": 61.341,
+    "end": 62.61,
+    "text": "Why do you have your shoes on?",
+    "kor": "왜 신발 신고 있어?"
+  },
+  {
+    "start": 62.729,
+    "end": 64.687,
+    "text": "What? What should I have on?",
+    "kor": "뭐? 뭘 신어야 하는데?"
+  },
+  {
+    "start": 64.688,
+    "end": 67.084,
+    "text": "Well, your feet or socks.",
+    "kor": "발이나 양말이지."
+  },
+  {
+    "start": 67.609,
+    "end": 69.829,
+    "text": "Th-then my feet or socks will get dirty.",
+    "kor": "그, 그럼 발이나 양말이 더러워지잖아."
+  },
+  {
+    "start": 69.83,
+    "end": 72.242,
+    "text": "Well, that's why you don't wear it in the first place.",
+    "kor": "그래서 애초에 신발을 신고 들어오지 않는 거야."
+  },
+  {
+    "start": 72.243,
+    "end": 73.974,
+    "text": "So the floor won't get dirty.",
+    "kor": "바닥이 더러워지지 않게."
+  },
+  {
+    "start": 73.974,
+    "end": 76.056,
+    "text": "I see. This is one of those which came first,",
+    "kor": "알겠어. 이건 뭐가 먼저냐 같은 거잖아,"
+  },
+  {
+    "start": 76.057,
+    "end": 77.942,
+    "text": "the chicken or the egg scenarios.",
+    "kor": "닭이 먼저냐 달걀이 먼저냐 같은 상황."
+  },
+  {
+    "start": 77.942,
+    "end": 79.619,
+    "text": "No. Doesn't matter what came first.",
+    "kor": "아니. 뭐가 먼저인지는 상관없어."
+  },
+  {
+    "start": 79.62,
+    "end": 81.123,
+    "text": "They both had their shoes off.",
+    "kor": "둘 다 신발을 벗었어."
+  },
+  {
+    "start": 81.123,
+    "end": 83.873,
+    "text": "Dude, these are clean, alright?",
+    "kor": "야, 이거 깨끗해, 알겠어?"
+  },
+  {
+    "start": 84.617,
+    "end": 85.937,
+    "text": "Let me just refresh your memory.",
+    "kor": "기억을 좀 되살려줄게."
+  },
+  {
+    "start": 86.159,
+    "end": 89.058,
+    "text": "Upon leaving the coffee shop, you stepped on a puddle.",
+    "kor": "커피숍 나오자마자 웅덩이 밟았잖아."
+  },
+  {
+    "start": 89.058,
+    "end": 91.282,
+    "text": "I noticed there was a dog near by,",
+    "kor": "근처에 개가 있었는데,"
+  },
+  {
+    "start": 91.283,
+    "end": 93.681,
+    "text": "a really good chance that the liquid was from the dog.",
+    "kor": "그 액체가 개 거일 가능성이 엄청 높아."
+  },
+  {
+    "start": 93.682,
+    "end": 95.061,
+    "text": "When we were crossing the street,",
+    "kor": "길 건널 때는,"
+  },
+  {
+    "start": 95.062,
+    "end": 96.678,
+    "text": "you stepped on a dead squirrel and",
+    "kor": "죽은 다람쥐 밟고,"
+  },
+  {
+    "start": 96.678,
+    "end": 100.24,
+    "text": "a half eaten BLT, and questionable slime,",
+    "kor": "반쯤 먹다 버린 BLT 샌드위치랑 의심스러운 끈적한 것도 밟았잖아,"
+  },
+  {
+    "start": 100.241,
+    "end": 102.047,
+    "text": "as we were walking by the barn.",
+    "kor": "헛간 옆 지나갈 때."
+  },
+  {
+    "start": 102.047,
+    "end": 104.796,
+    "text": "Now imagine bringing all that into this house.",
+    "kor": "이제 그걸 다 집 안으로 가져오는 걸 상상해봐."
+  },
+  {
+    "start": 104.796,
+    "end": 105.629,
+    "text": "We can't have,",
+    "kor": "그럴 순 없어,"
+  },
+  {
+    "start": 105.629,
+    "end": 108.186,
+    "text": "I know you went to a public restroom with that shoes on.",
+    "kor": "공중 화장실도 그 신발 신고 갔던 거 알아."
+  },
+  {
+    "start": 108.194,
+    "end": 109.292,
+    "text": "That is disgusting.",
+    "kor": "그건 진짜 역겨워."
+  },
+  {
+    "start": 109.292,
+    "end": 112.815,
+    "text": "I've lived my entire life wearing shoes indoors.",
+    "kor": "나 평생 실내에서 신발 신고 살았어."
+  },
+  {
+    "start": 112.816,
+    "end": 114.089,
+    "text": "Nothing bad has ever happened to me.",
+    "kor": "나한테 나쁜 일은 한 번도 없었어."
+  },
+  {
+    "start": 114.09,
+    "end": 116.308,
+    "text": "No squirrel virus.",
+    "kor": "다람쥐 바이러스 같은 거 없었다고."
+  },
+  {
+    "start": 116.309,
+    "end": 118.124,
+    "text": "I feel naked without them.",
+    "kor": "신발 없으면 벌거벗은 느낌이야."
+  },
+  {
+    "start": 118.124,
+    "end": 119.186,
+    "text": "It'd be like not wearing underwear.",
+    "kor": "속옷 안 입는 것 같은 거야."
+  },
+  {
+    "start": 119.186,
+    "end": 121.905,
+    "text": "Plus, I made really good use of the floor mat outside.",
+    "kor": "게다가 밖에 있는 현관 매트도 잘 활용했잖아."
+  },
+  {
+    "start": 121.906,
+    "end": 123.679,
+    "text": "We're gonna be fine, man.",
+    "kor": "괜찮을 거야, 야."
+  },
+  {
+    "start": 123.855,
+    "end": 127.272,
+    "text": "Come on, we're talking about shoes here.",
+    "kor": "왜 이래, 그냥 신발 얘기잖아."
+  },
+  {
+    "start": 146.404,
+    "end": 147.237,
+    "text": "Really?!",
+    "kor": "진짜?!"
+  },
+  {
+    "start": 151.372,
+    "end": 154.554,
+    "text": "In Korea, we clean the floors every single day.",
+    "kor": "한국에서는 매일 빠짐없이 바닥 청소를 해."
+  },
+  {
+    "start": 154.657,
+    "end": 157.329,
+    "text": "And, wash our feet before bed.",
+    "kor": "그리고 자기 전에 발도 씻고."
+  },
+  {
+    "start": 157.44,
+    "end": 158.273,
+    "text": "It's a thing.",
+    "kor": "그게 문화야."
+  },
+  {
+    "start": 158.273,
+    "end": 160.355,
+    "text": "So the whole country has OCD.",
+    "kor": "그럼 나라 전체가 강박증이 있는 거네."
+  }
+];
+const KEY='sg_'+btoa('-jpCbhzq7sE').slice(0,8);
+let st={},showKor=false,openK=new Set();
+let playing=null,paused=false,pausedIdx=null,playMode='single',tid=null;
+let pv,ph,view='all',selIdx=null,fs=15,hfs=19,layout='vert';
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY))||{};st=s.st||{};fs=s.fs||15;hfs=s.hfs||19;for(let i=0;i<SUBS.length;i++)if(!st[i])st[i]={h:false,l:false};}catch{st={};}}
+function save(){localStorage.setItem(KEY,JSON.stringify({st,fs,hfs}));}
+function applyHfs(n){
+  hfs=n;document.documentElement.style.setProperty('--hfs',n+'px');
+  document.querySelectorAll('.h-fpo').forEach(b=>b.classList.toggle('on',+b.dataset.s===n));
+  save();
+}
+function applyFs(n){fs=n;document.documentElement.style.setProperty('--fs',n+'px');document.querySelectorAll('.fpo').forEach(b=>b.classList.toggle('on',+b.dataset.s===n));save();}
+function toggleHideAll(){
+  const allHidden=Object.values(st).every(s=>s.h);
+  Object.keys(st).forEach(k=>st[k].h=!allHidden);
+  ['v-hide','h-hide'].forEach(id=>{
+    const btn=document.getElementById(id);
+    if(btn)btn.textContent=allHidden?'🙈 자막가리기':'👁 자막열기';
+  });
+  save();
+  if(view==='h')renderH();else renderV();
+}
+function prog(){const ld=Object.values(st).filter(s=>s.l).length,tot=SUBS.length;const p=tot?Math.round(ld/tot*100):0,c=2*Math.PI*19;const fg=document.getElementById('pfg');if(fg)fg.style.strokeDashoffset=c*(1-p/100);const g=id=>document.getElementById(id);if(g('ppct'))g('ppct').textContent=p+'%';if(g('pcnt'))g('pcnt').textContent=ld+' / '+tot+' 문장';if(g('pbar'))g('pbar').style.width=p+'%';if(g('hpbar'))g('hpbar').style.width=p+'%';if(g('hptxt'))g('hptxt').textContent=p+'% ('+ld+'/'+tot+')';}
+function nowPlaying(idx){const t=document.getElementById('h-txt'),k=document.getElementById('h-kor');if(!t)return;if(idx===null){t.textContent='자막을 클릭해서 시작하세요';t.classList.add('idle');if(k)k.style.display='none';return;}t.textContent=SUBS[idx].text;t.classList.remove('idle');if(k){if(showKor){k.textContent=SUBS[idx].kor;k.style.display='';}else k.style.display='none';}}
+function renderV(v){view=v||view;const div=document.getElementById('sv');div.innerHTML='';SUBS.forEach((sub,i)=>{if(view==='done'&&!st[i].l)return;const card=document.createElement('div');card.className='sc'+(i===playing?' playing':'')+(i===selIdx?' sel':'')+(st[i].l?' done':'');card.dataset.i=i;const inn=document.createElement('div');inn.className='sc-in';const pb=document.createElement('button');pb.className='spa';const es=document.createElement('span');es.className='eng';es.textContent=st[i].h?'🙈':sub.text;pb.appendChild(es);const kw=document.createElement('span');kw.className='kwrap'+(openK.has(i)?' open':'');const ks=document.createElement('span');ks.className='kt';if(showKor)ks.textContent=sub.kor;kw.appendChild(ks);pb.appendChild(kw);pb.onclick=()=>{if(showKor&&!st[i].h){openK.has(i)?openK.delete(i):openK.add(i);}doPlay(i,'v');};const acts=document.createElement('div');acts.className='sacts';const hb=document.createElement('button');hb.className='sa'+(st[i].h?' hid':'');hb.textContent='🙈';hb.onclick=e=>{e.stopPropagation();st[i].h=!st[i].h;save();renderV();};acts.appendChild(hb);inn.appendChild(pb);inn.appendChild(acts);card.appendChild(inn);div.appendChild(card);});prog();}
+function renderH(v){view=v||view;const div=document.getElementById('sh');div.innerHTML='';SUBS.forEach((sub,i)=>{if(view==='done'&&!st[i].l)return;const row=document.createElement('div');row.className='hrow'+(i===playing?' playing':'')+(i===selIdx?' sel':'');row.dataset.i=i;const btn=document.createElement('button');btn.className='hsb'+(st[i].l?' done':'');const eng=document.createElement('span');eng.className='h-eng';eng.textContent=st[i].h?'🙈':sub.text;btn.appendChild(eng);const kw=document.createElement('span');kw.className='hkwrap'+(openK.has(i)?' open':'');const ks=document.createElement('span');ks.className='hkt';if(showKor)ks.textContent=sub.kor;kw.appendChild(ks);btn.appendChild(kw);btn.onclick=()=>{if(showKor&&!st[i].h){openK.has(i)?openK.delete(i):openK.add(i);}doPlay(i,'h');};const acts=document.createElement('div');acts.className='hacts';const hb=document.createElement('button');hb.className='ha'+(st[i].h?' hid':'');hb.textContent='🙈';hb.onclick=e=>{e.stopPropagation();st[i].h=!st[i].h;save();renderH();};acts.appendChild(hb);row.appendChild(btn);row.appendChild(acts);div.appendChild(row);});prog();}
+function scrollTo(i,m){
+  const id=m==='v'?'sv':'sh';
+  const container=document.getElementById(id);
+  const row=container?.querySelector('[data-i="'+i+'"]');
+  if(!row)return;
+  if(m==='h'){row.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  // 학생 모드: sticky 헤더 높이 계산해서 두 번째 줄 위치에 오도록 스크롤
+  const top=document.querySelector('.vert-top');
+  const headerH=top?top.offsetHeight:0;
+  const rowTop=row.getBoundingClientRect().top+window.scrollY;
+  const offset=rowTop-headerH-8;
+  window.scrollTo({top:offset,behavior:'smooth'});
+}
+function doPlay(i,m){selIdx=i;const cp=m==='v'?pv:ph;const re=m==='v'?renderV:renderH;re();if(!cp?.seekTo)return;const s=cp.getPlayerState();if(playing!==i){startPlay(i,m);return;}if(s===1){cp.pauseVideo();if(tid)clearTimeout(tid);paused=true;pausedIdx=i;playing=null;re();return;}if(s===2&&paused&&pausedIdx===i){startPlay(i,m);return;}startPlay(i,m);}
+function startPlay(i,m){playing=i;paused=false;pausedIdx=null;const re=m==='v'?renderV:renderH;re();scrollTo(i,m);const cp=m==='v'?pv:ph;const s=SUBS[i].start,e=playMode==='single'?SUBS[i].end:(SUBS[i+1]?SUBS[i+1].end:SUBS[i].end);cp.seekTo(s,true);cp.playVideo();if(tid)clearTimeout(tid);tid=setTimeout(()=>{cp.pauseVideo();playing=null;re();},(e-s)*1000);}
+function toggleTr(m){showKor=!showKor;if(!showKor)openK.clear();const lbl=showKor?'번역 ✓':'번역';['v-tr','h-tr'].forEach(id=>{const b=document.getElementById(id);if(b){b.textContent=lbl;b.classList.toggle('on',showKor);}});layout==='vert'?renderV():renderH();}
+function setLayout(m){layout=m;document.getElementById('vert').classList.toggle('off',m==='horiz');document.getElementById('horiz').classList.toggle('on',m==='horiz');m==='horiz'?renderH():renderV();}
+function syncMode(){const lbl=playMode==='single'?'▶ 한줄':'▶▶ 두줄';['v-mode','h-mode'].forEach(id=>{const b=document.getElementById(id);if(b){b.textContent=lbl;b.classList.toggle('on',playMode==='next');}});}
+window.onYouTubeIframeAPIReady=function(){pv=new YT.Player('pv');ph=new YT.Player('ph');};
+window.onload=function(){
+  function setSubPadding(){const h=document.querySelector('.vert-top')?.offsetHeight||0;const sv=document.getElementById('sv');if(sv)sv.style.paddingTop=(h+8)+'px';}
+  setSubPadding();window.addEventListener('resize',setSubPadding);
+  load();applyFs(fs);applyHfs(hfs);document.getElementById('v-all').onclick=function(){this.classList.add('on');document.getElementById('v-done').classList.remove('on');renderV('all');};document.getElementById('v-done').onclick=function(){this.classList.add('on');document.getElementById('v-all').classList.remove('on');renderV('done');};document.getElementById('v-mode').onclick=()=>{playMode=playMode==='single'?'next':'single';syncMode();};document.getElementById('v-tr').onclick=()=>toggleTr('v');document.getElementById('v-lay').onclick=()=>setLayout('horiz');document.getElementById('v-fnt').onclick=e=>{e.stopPropagation();document.getElementById('fpop').classList.toggle('open');};document.querySelectorAll('.fpo').forEach(b=>b.onclick=e=>{e.stopPropagation();applyFs(+b.dataset.s);renderV();document.getElementById('fpop').classList.remove('open');});document.addEventListener('click',()=>{document.getElementById('fpop').classList.remove('open');document.getElementById('h-fpop')?.classList.remove('open');});document.getElementById('h-mode').onclick=()=>{playMode=playMode==='single'?'next':'single';syncMode();};document.getElementById('h-tr').onclick=()=>toggleTr('h');document.getElementById('h-lay').onclick=()=>setLayout('vert');
+  document.getElementById('h-fnt').onclick=e=>{e.stopPropagation();document.getElementById('h-fpop').classList.toggle('open');};
+  document.querySelectorAll('.h-fpo').forEach(b=>b.onclick=e=>{e.stopPropagation();applyHfs(+b.dataset.s);renderH();document.getElementById('h-fpop').classList.remove('open');});renderV();const tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.body.appendChild(tag);};
+</script>
+</body>
+</html>
